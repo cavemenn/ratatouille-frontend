@@ -47,7 +47,7 @@ function AddRecipe() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    await fetch(API.createRecipe, {
+    await fetch(API.recipes, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -110,7 +110,7 @@ function Users() {
 
       {users.map((user) => (
         <p key={user.id}>
-          {user.name} - {user.email}
+          {user.username} - {user.email}
         </p>
       ))}
     </section>
@@ -118,24 +118,24 @@ function Users() {
 }
 
 function AddUser() {
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    await fetch(API.createUser, {
+    await fetch(API.users, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        name,
+        username,
         email,
       }),
     });
 
-    setName("");
+    setUsername("");
     setEmail("");
 
     alert("User added!");
@@ -148,8 +148,8 @@ function AddUser() {
       <form onSubmit={handleSubmit}>
         <input
           placeholder="Name"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
         />
 
         <input
