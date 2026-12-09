@@ -43,11 +43,32 @@ function AddRecipe() {
   const [name, setName] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [instructions, setInstructions] = useState("");
+  const [author, setAuthor] = useState("");
+  const [category, setCategory] = useState("");
+
+  const [users, setUsers] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    fetch(API.users)
+      .then((response) => response.json())
+      .then((data) => {
+        if (Array.isArray(data)) setUsers(data);
+      })
+  }, []);
+
+  useEffect(() => {
+    fetch(API.categories)
+      .then((response) => response.json())
+      .then((data) => {
+        if (Array.isArray(data)) setCategories(data);
+      })
+  }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
 
-    await fetch(API.recipes, {
+    const response = await fetch(API.recipes, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -56,12 +77,21 @@ function AddRecipe() {
         name,
         ingredients,
         instructions,
+        author: Number(author),
+        category: Number(category),
       }),
     });
+
+    if (!response.ok) {
+      alert("Failed to add recipe!");
+      return;
+    }
 
     setName("");
     setIngredients("");
     setInstructions("");
+    setAuthor("");
+    setCategory("");
 
     alert("Recipe added!");
   }
@@ -75,12 +105,14 @@ function AddRecipe() {
           placeholder="Recipe name"
           value={name}
           onChange={(event) => setName(event.target.value)}
+          required
         />
 
         <textarea
           placeholder="Ingredients"
           value={ingredients}
           onChange={(event) => setIngredients(event.target.value)}
+          required
         />
 
         <textarea
@@ -88,6 +120,35 @@ function AddRecipe() {
           value={instructions}
           onChange={(event) => setInstructions(event.target.value)}
         />
+
+        <select
+          value={author}
+          onChange={(e)=> setAuthor(e.target.value)}
+          required
+        >
+          <option value="">Select a chef</option>
+
+          {users.map((user)=>(
+            <option key={user.id} value={user.id}>
+              {user.username}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={category}
+          onChange={(e)=> setCategory(e.target.value)}
+          required
+        >
+          <option value="">Select a category</option>
+
+          {categories.map((item)=> (
+            <option key={item.id} value={item.id}>
+              {item.category}
+            </option>
+          ))}
+        </select>
+
 
         <button type="submit">Add Recipe</button>
       </form>
@@ -150,12 +211,15 @@ function AddUser() {
           placeholder="Name"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
+          required
         />
 
         <input
           placeholder="Email"
+          type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          required
         />
 
         <button type="submit">Add User</button>
