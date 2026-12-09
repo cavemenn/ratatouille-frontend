@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 
 // Replace these URLs with your own API endpoints
+const backend = 'https://ratatouille-backend-production.up.railway.app/'
+
 const API = {
-  recipes: "https://your-api.com/recipes",
-  recipeById: "https://your-api.com/recipes/1",
-  createRecipe: "https://your-api.com/recipes",
+  recipes: `${backend}recipes`,
+  recipeById: `${backend}recipes/1`,
 
-  users: "https://your-api.com/users",
-  createUser: "https://your-api.com/users",
+  users: `${backend}users`,
 
-  categories: "https://your-api.com/categories",
+  categories: `${backend}categories`,
 };
 
 function Recipes() {
@@ -31,7 +31,7 @@ function Recipes() {
           <p>{recipe.ingredients}</p>
           <p>{recipe.instructions}</p>
           <small>
-            Author: {recipe.author} | Category: {recipe.category}
+            Author: {recipe.chef_name} | Category: {recipe.category_name}
           </small>
         </article>
       ))}
@@ -178,7 +178,7 @@ function Categories() {
       <h2>Categories</h2>
 
       {categories.map((category) => (
-        <p key={category.id}>{category.name}</p>
+        <p key={category.id}>{category.category}</p>
       ))}
     </section>
   );
@@ -187,8 +187,8 @@ function Categories() {
 function App() {
   return (
     <main>
-      <h1>KitchenBase</h1>
-      <p>A simple recipe collection.</p>
+      <h1>Ratatouille</h1>
+      <p>A birth-child of Gusteau's</p>
 
       <Recipes />
       <AddRecipe />
