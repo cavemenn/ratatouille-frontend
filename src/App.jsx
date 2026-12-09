@@ -5,7 +5,7 @@ const backend = 'https://ratatouille-backend-production.up.railway.app/'
 
 const API = {
   recipes: `${backend}recipes`,
-  recipeById: `${backend}recipes/1`,
+  recipeById: (id) => `${backend}recipes/${id}`,
 
   users: `${backend}users`,
 
