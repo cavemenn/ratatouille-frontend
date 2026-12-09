@@ -14,16 +14,34 @@ const API = {
 
 function Recipes() {
   const [recipes, setRecipes] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(API.recipes)
-      .then((response) => response.json())
-      .then((data) => setRecipes(data));
+    async function fetchRecipes() {
+      try {
+        const response = await fetch(API.recipes);
+
+        if (!response.ok){
+          throw new Error("Failed to fetch recipes")
+        }
+
+        const data = await response.json();
+
+        setRecipes(data);
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load recipes");
+      }
+    }
+
+    fetchRecipes();
   }, []);
 
   return (
     <section>
       <h2>Recipes</h2>
+
+      {error && <p>{error}</p>}
 
       {recipes.map((recipe) => (
         <article key={recipe.id}>
@@ -49,56 +67,92 @@ function AddRecipe() {
   const [users, setUsers] = useState([]);
   const [categories, setCategories] = useState([]);
 
+  const [error, setError] = useState("");
+
   useEffect(() => {
-    fetch(API.users)
-      .then((response) => response.json())
-      .then((data) => {
-        if (Array.isArray(data)) setUsers(data);
-      })
+    async function fetchUsers() {
+      try{
+        const response = await fetch(API.users);
+
+        if (!response.ok){
+          throw new Error("Failed to fetch users")
+        }
+
+        const data = await response.json();
+
+        setUsers(data);
+
+      } catch (err) {
+        console.error(err)
+        setError("Unable to load chefs")
+      }
+    }
+    fetchUsers();
   }, []);
 
   useEffect(() => {
-    fetch(API.categories)
-      .then((response) => response.json())
-      .then((data) => {
-        if (Array.isArray(data)) setCategories(data);
-      })
+    async function fetchCategories(){
+      try{
+        const response = await fetch(API.categories);
+
+        if (!response.ok){
+          throw new Error("Failed to fetch categories");
+        }
+
+        const data = await response.json();
+
+        setCategories(data);
+      } catch(err){
+        console.error(err);
+        setError("Unable to load categories")
+      }
+    }
+
+    fetchCategories();
   }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
 
-    const response = await fetch(API.recipes, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name,
-        ingredients,
-        instructions,
-        author: Number(author),
-        category: Number(category),
-      }),
-    });
-
-    if (!response.ok) {
-      alert("Failed to add recipe!");
-      return;
+    try {
+      const response = await fetch(API.recipes, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          ingredients,
+          instructions,
+          author: Number(author),
+          category: Number(category),
+        }),
+      });
+  
+      if (!response.ok) {
+        throw new Error("Failed to add recipe")
+      }
+  
+      setName("");
+      setIngredients("");
+      setInstructions("");
+      setAuthor("");
+      setCategory("");
+  
+      alert("Recipe added!");
+    } catch(err) {
+      console.error(err);
+      setError("Unable to add recipe!")
     }
 
-    setName("");
-    setIngredients("");
-    setInstructions("");
-    setAuthor("");
-    setCategory("");
-
-    alert("Recipe added!");
   }
 
   return (
     <section>
       <h2>Add Recipe</h2>
+
+      {error && <p>{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <input
@@ -158,16 +212,35 @@ function AddRecipe() {
 
 function Users() {
   const [users, setUsers] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(API.users)
-      .then((response) => response.json())
-      .then((data) => setUsers(data));
+    async function fetchUsers(){
+      try {
+        const response = await fetch(API.users);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch users");
+        }
+
+        const data = await response.json();
+
+        setUsers(data);
+
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load users")
+      }
+    }
+
+    fetchUsers();
   }, []);
 
   return (
     <section>
       <h2>Users</h2>
+
+      {error && <p>{error}</p>}
 
       {users.map((user) => (
         <p key={user.id}>
@@ -181,30 +254,43 @@ function Users() {
 function AddUser() {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
 
-    await fetch(API.users, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username,
-        email,
-      }),
-    });
+    try {
+      const response = await fetch(API.users, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username,
+          email,
+        }),
+      });
+      
+      if (!response.ok){
+        throw new Error("Failed to add user")
+      }
 
-    setUsername("");
-    setEmail("");
-
-    alert("User added!");
+      setUsername("");
+      setEmail("");
+  
+      alert("User added!");
+    } catch(err) {
+      console.error(err);
+      setError("Unable to add user")
+    }
   }
 
   return (
     <section>
       <h2>Add User</h2>
+
+      {error && <p>{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <input
@@ -230,16 +316,30 @@ function AddUser() {
 
 function Categories() {
   const [categories, setCategories] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(API.categories)
-      .then((response) => response.json())
-      .then((data) => setCategories(data));
+    async function fetchCategories() {
+      try {
+        const response = await fetch(API.categories);
+        if (!response.ok) {
+          throw new Error("Failed to fetch categories")
+        }
+        const data = await response.json();
+        setCategories(data);
+      } catch(err){
+        console.error(err);
+        setError("Unable to load categories")
+      }
+    }
+    fetchCategories();
   }, []);
 
   return (
     <section>
       <h2>Categories</h2>
+
+      {error && <p>{error}</p>}
 
       {categories.map((category) => (
         <p key={category.id}>{category.category}</p>
