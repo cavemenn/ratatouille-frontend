@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ratatouilleLogo from "./assets/ratatouille-logo.png"
 
 // Replace these URLs with your own API endpoints
 const backend = 'https://ratatouille-backend-production.up.railway.app/'
@@ -186,6 +187,7 @@ function AddRecipe() {
       setCategory("");
   
       alert("Recipe added!");
+      window.location.reload();
     } catch(err) {
       console.error(err);
       setError("Unable to add recipe!")
@@ -325,6 +327,7 @@ function AddUser() {
       setEmail("");
   
       alert("User added!");
+      window.location.reload();
     } catch(err) {
       console.error(err);
       setError("Unable to add user")
@@ -396,18 +399,29 @@ function Categories() {
 function App() {
   return (
     <main>
-      <h1>Ratatouille</h1>
-      <p>A birth-child of Gusteau's</p>
+      <header>
+        <img src={ratatouilleLogo} alt="Ratatouille Logo" className="logo"/>
+        <div>
+          <h1>Ratatouille</h1>
+          <p>A birth-child of Gusteau's</p>
+        </div>
+      </header>
 
-      <FeaturedRecipe />
+      <div className="layout">
+        <div className="left-column">
+          <FeaturedRecipe />
+          <Recipes />
+          <AddRecipe />
+        </div>
 
-      <Recipes />
-      <AddRecipe />
+        <aside className="sidebar">
+          <Users />
+          <AddUser />
+          <Categories />
+        </aside>
+      </div>
 
-      <Users />
-      <AddUser />
 
-      <Categories />
     </main>
   );
 }
